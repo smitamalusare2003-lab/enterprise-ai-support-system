@@ -1,0 +1,9 @@
+VPN Troubleshooting Guide
+
+Problem: VPN is not connecting.
+Solution:
+1. Check that your internet connection is working.
+2. Close the VPN application completely and open it again.
+3. Verify that your username and password are correct.
+4. Restart your computer and try again.
+5. If the problem continues, create a support ticket with category Network.
