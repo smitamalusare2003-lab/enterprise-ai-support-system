@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
 from app.database import get_db
+from app.features.duplicate import find_duplicate
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.rag.generator import NOT_FOUND
@@ -48,16 +49,21 @@ def ask_question(
     result["ticket_created"] = False
 
     if NOT_FOUND in result["answer"]:
-        ticket = Ticket(
-            title=request.question[:200],
-            description=request.question,
-            category="Unanswered",
-            user_id=current_user.id,
-        )
-        db.add(ticket)
-        db.commit()
-        db.refresh(ticket)
-        result["ticket_created"] = True
-        result["ticket_id"] = ticket.id
+        existing = find_duplicate(db, current_user.id, request.question)
+        if existing:
+            result["duplicate"] = True
+            result["ticket_id"] = existing.id
+        else:
+            ticket = Ticket(
+                title=request.question[:200],
+                description=request.question,
+                category="Unanswered",
+                user_id=current_user.id,
+            )
+            db.add(ticket)
+            db.commit()
+            db.refresh(ticket)
+            result["ticket_created"] = True
+            result["ticket_id"] = ticket.id
 
     return result
